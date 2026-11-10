@@ -1,56 +1,81 @@
-# Welcome to your Expo app 👋
+<p align="center">
+  <img src="assets/images/hito-logo.png" alt="Logo de Hito" width="160" />
+</p>
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+<h1 align="center">Hito</h1>
 
-## Get started
+<p align="center"><strong>Tus cerros, tus cumbres.</strong><br/>
+App móvil para descubrir cerros de Chile, registrar tus cumbres y compartirlas.</p>
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## Qué es
 
-2. Start the app
+Hito es una app de senderismo pensada para quienes suben cerros los fines de semana. Muestra rutas con su dificultad, distancia y desnivel, registra cada cumbre alcanzada y genera una tarjeta para compartir en redes. Los retos y el ranking motivan a volver a subir y a invitar amigos.
 
-   ```bash
-   npx expo start
-   ```
+> **Estado:** prototipo funcional (v0.1) con datos de ejemplo. Corre en Android y iPhone.
 
-In the output, you'll find options to open the app in a
+## Funcionalidades
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **Explorar cerros** con filtros por dificultad y un reto de cumbres con barra de avance.
+- **Ficha de cada cerro**: altitud, desnivel, distancia, tiempo estimado, descripción y acceso.
+- **Marcar cumbre** y generar una **tarjeta de cumbre** para compartir.
+- **Mis cumbres**: historial con desnivel acumulado y cumbre más alta.
+- **Ranking** entre montañistas.
+- **Perfil con insignias** que se desbloquean según tus logros.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Stack
 
-## Get a fresh project
+| Capa | Tecnología |
+|---|---|
+| App móvil | React Native + Expo (SDK 58) |
+| Lenguaje | TypeScript en modo estricto |
+| Navegación | Expo Router (rutas por archivos, pestañas nativas) |
+| Gráficos | react-native-svg (ilustraciones vectoriales de los cerros) |
+| Backend (próximo) | Supabase: Postgres + PostGIS, autenticación y almacenamiento |
 
-When you're ready, run:
+## Estructura
 
-```bash
-npm run reset-project
+```
+src/
+├── app/                 # Pantallas (cada archivo es una ruta)
+│   ├── (tabs)/          # Explorar, Mis cumbres, Ranking, Perfil
+│   ├── cerro/[id].tsx   # Detalle de un cerro
+│   └── cumbre/[id].tsx  # Tarjeta de cumbre (modal)
+├── components/          # Componentes reutilizables de UI
+├── constants/theme.ts   # Colores y espaciados de la marca
+└── data/                # Datos de ejemplo y estado de la app
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Cómo ejecutarlo
 
-### Other setup steps
+Requisitos: Node.js 20 o superior y la app **Expo Go** en tu celular.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm install
+npx expo start
+```
 
-## Learn more
+Escanea el código QR con Expo Go (Android) o con la cámara (iPhone). El celular y el computador deben estar en la misma red Wi‑Fi.
 
-To learn more about developing your project with Expo, look at the following resources:
+Verificación de código:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx tsc --noEmit   # tipos
+npx expo lint      # estilo
+```
 
-## Join the community
+## Hoja de ruta
 
-Join our community of developers creating universal apps.
+- [x] Prototipo navegable con identidad visual propia
+- [ ] Backend con Supabase: cuentas de usuario y cumbres guardadas
+- [ ] Validación de cumbre por GPS
+- [ ] Mapa con cerros y rutas
+- [ ] Tarjeta de cumbre como imagen para historias de Instagram
+- [ ] Publicación en Google Play y App Store
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Autor
+
+Desarrollado por **Bryam Arciniegas**, estudiante de Ingeniería en Informática.
+
+© 2026 Bryam Arciniegas. Todos los derechos reservados.

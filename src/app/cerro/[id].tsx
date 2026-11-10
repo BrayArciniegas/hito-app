@@ -1,0 +1,113 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { MountainArt } from '@/components/mountain-art';
+import { Boton, DificultadPill, Icon, Stat, Tarjeta } from '@/components/ui';
+import { Colors, Spacing } from '@/constants/theme';
+import { buscarCerro } from '@/data/cerros';
+import { formatoFecha, formatoMetros, useHito } from '@/data/store';
+
+export default function CerroScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const cerro = buscarCerro(id);
+  const { cumbreDe, marcarCumbre } = useHito();
+
+  if (!cerro) {
+    return (
+      <View style={styles.vacio}>
+        <Text>No encontramos este cerro.</Text>
+      </View>
+    );
+  }
+
+  const cumbre = cumbreDe(cerro.id);
+  const verTarjeta = () => router.push({ pathname: '/cumbre/[id]', params: { id: cerro.id } });
+
+  const onMarcar = () => {
+    Alert.alert(
+      '¿Llegaste a la cumbre?',
+      'En la app final esto se validará con el GPS de tu teléfono. En el prototipo se marca directo.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: '¡Llegué!',
+          onPress: () => {
+            marcarCumbre(cerro.id);
+            verTarjeta();
+          },
+        },
+      ],
+    );
+  };
+
+  return (
+    <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: Spacing.xl * 2 }}>
+      <Stack.Screen options={{ title: cerro.nombre }} />
+      <MountainArt tono={cerro.tono} height={220} />
+
+      <View style={styles.cuerpo}>
+        <View style={styles.encabezado}>
+          <Text style={styles.nombre}>{cerro.nombre}</Text>
+          <View style={styles.fila}>
+            <Icon name="map-marker-outline" size={16} color={Colors.textoSuave} />
+            <Text style={styles.zona}>{cerro.zona}</Text>
+            <DificultadPill dificultad={cerro.dificultad} />
+          </View>
+        </View>
+
+        <Tarjeta style={styles.stats}>
+          <Stat icon="summit" valor={formatoMetros(cerro.altitud)} etiqueta="Altitud" />
+          <Stat icon="trending-up" valor={formatoMetros(cerro.desnivel)} etiqueta="Desnivel" />
+          <Stat icon="map-marker-distance" valor={`${cerro.distanciaKm} km`} etiqueta="Ida y vuelta" />
+          <Stat icon="clock-outline" valor={`${cerro.horas} h`} etiqueta="Tiempo" />
+        </Tarjeta>
+
+        {cumbre && (
+          <View style={styles.hecha}>
+            <Icon name="flag-variant" size={20} color={Colors.verde} />
+            <Text style={styles.hechaTexto}>Hiciste cumbre el {formatoFecha(cumbre.fecha)}</Text>
+          </View>
+        )}
+
+        <View style={styles.seccion}>
+          <Text style={styles.subtitulo}>Sobre la ruta</Text>
+          <Text style={styles.parrafo}>{cerro.descripcion}</Text>
+        </View>
+
+        <View style={styles.seccion}>
+          <Text style={styles.subtitulo}>Cómo llegar</Text>
+          <Text style={styles.parrafo}>{cerro.acceso}</Text>
+        </View>
+
+        {cumbre ? (
+          <Boton titulo="Ver mi tarjeta de cumbre" icon="card-account-details-star-outline" onPress={verTarjeta} />
+        ) : (
+          <Boton titulo="Marcar cumbre" icon="flag-checkered" onPress={onMarcar} />
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: Colors.fondo },
+  vacio: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  cuerpo: { padding: Spacing.md, gap: Spacing.md },
+  encabezado: { gap: 6 },
+  nombre: { fontSize: 26, fontWeight: '800', color: Colors.texto },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  zona: { fontSize: 14, color: Colors.textoSuave, marginRight: 4 },
+  stats: { flexDirection: 'row', paddingVertical: Spacing.md },
+  hecha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    backgroundColor: Colors.crema,
+    padding: Spacing.md,
+    borderRadius: 14,
+  },
+  hechaTexto: { fontSize: 15, fontWeight: '600', color: Colors.verde, flex: 1 },
+  seccion: { gap: 4 },
+  subtitulo: { fontSize: 17, fontWeight: '700', color: Colors.texto },
+  parrafo: { fontSize: 15, lineHeight: 22, color: Colors.texto },
+});
