@@ -1,13 +1,17 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { MountainArt } from '@/components/mountain-art';
+import { PioneroBadge } from '@/components/pionero-badge';
 import { DificultadPill, Icon } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import type { Cerro } from '@/data/cerros';
 import { formatoMetros, useHito } from '@/data/store';
+import { makeStyles, useColors } from '@/theme';
 
 export function CerroCard({ cerro }: { cerro: Cerro }) {
+  const Colors = useColors();
+  const styles = useStyles();
   const { cumbreDe } = useHito();
   const hecha = !!cumbreDe(cerro.id);
 
@@ -19,7 +23,7 @@ export function CerroCard({ cerro }: { cerro: Cerro }) {
         <MountainArt tono={cerro.tono} height={110} />
         {hecha && (
           <View style={styles.badge}>
-            <Icon name="flag-variant" size={14} color={Colors.verde} />
+            <Icon name="flag-variant" size={14} color={Colors.marca} />
             <Text style={styles.badgeText}>Cumbre</Text>
           </View>
         )}
@@ -32,6 +36,7 @@ export function CerroCard({ cerro }: { cerro: Cerro }) {
           <DificultadPill dificultad={cerro.dificultad} />
         </View>
         <Text style={styles.zona}>{cerro.zona}</Text>
+        {cerro.pionero && <PioneroBadge usuario={cerro.pionero.usuario} compacto />}
         <View style={styles.datos}>
           <Dato icon="summit" texto={formatoMetros(cerro.altitud)} />
           <Dato icon="map-marker-distance" texto={`${cerro.distanciaKm} km`} />
@@ -43,6 +48,8 @@ export function CerroCard({ cerro }: { cerro: Cerro }) {
 }
 
 function Dato({ icon, texto }: { icon: 'summit' | 'map-marker-distance' | 'clock-outline'; texto: string }) {
+  const Colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.dato}>
       <Icon name={icon} size={15} color={Colors.textoSuave} />
@@ -51,7 +58,7 @@ function Dato({ icon, texto }: { icon: 'summit' | 'map-marker-distance' | 'clock
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((Colors) => ({
   card: {
     backgroundColor: Colors.tarjeta,
     borderRadius: Radius.lg,
@@ -67,12 +74,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: Colors.crema,
+    backgroundColor: Colors.suave,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 999,
   },
-  badgeText: { fontSize: 12, fontWeight: '700', color: Colors.verde },
+  badgeText: { fontSize: 12, fontWeight: '700', color: Colors.marca },
   info: { padding: Spacing.md, gap: 4 },
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   nombre: { flex: 1, fontSize: 17, fontWeight: '700', color: Colors.texto },
@@ -80,4 +87,4 @@ const styles = StyleSheet.create({
   datos: { flexDirection: 'row', gap: Spacing.md, marginTop: 6 },
   dato: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   datoTexto: { fontSize: 13, color: Colors.textoSuave },
-});
+}));

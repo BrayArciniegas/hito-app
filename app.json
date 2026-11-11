@@ -2,11 +2,11 @@
   "expo": {
     "name": "Hito",
     "slug": "hito-app",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "hitoapp",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#F7F3EA",
     "ios": {
       "bundleIdentifier": "cl.hitoapp.app"
@@ -26,13 +26,20 @@
     "plugins": [
       "expo-router",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Hito usa tu ubicación para grabar tus recorridos y validar tus cumbres."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#24493F",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": false,

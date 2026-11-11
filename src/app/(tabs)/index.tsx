@@ -1,22 +1,26 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CerroCard } from '@/components/cerro-card';
 import { Icon, Titulo } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { CERROS, type Dificultad } from '@/data/cerros';
 import { useHito } from '@/data/store';
+import { makeStyles, useColors } from '@/theme';
 
 const FILTROS: ('Todos' | Dificultad)[] = ['Todos', 'Fácil', 'Moderado', 'Difícil'];
 
 export default function ExplorarScreen() {
-  const { cumbres } = useHito();
+  const Colors = useColors();
+  const styles = useStyles();
+  const { cumbres, cerros } = useHito();
   const [filtro, setFiltro] = useState<(typeof FILTROS)[number]>('Todos');
 
-  const lista = filtro === 'Todos' ? CERROS : CERROS.filter((c) => c.dificultad === filtro);
-  const hechas = cumbres.length;
+  const lista = filtro === 'Todos' ? cerros : cerros.filter((c) => c.dificultad === filtro);
+  // El reto cuenta solo los cerros clásicos de Santiago.
+  const hechas = CERROS.filter((c) => cumbres.some((x) => x.cerroId === c.id)).length;
   const total = CERROS.length;
 
   return (
@@ -68,7 +72,7 @@ export default function ExplorarScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((Colors) => ({
   root: { flex: 1, backgroundColor: Colors.fondo },
   header: {
     backgroundColor: Colors.verde,
@@ -86,7 +90,7 @@ const styles = StyleSheet.create({
   retoFila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   retoTitulo: { fontSize: 16, fontWeight: '700', color: Colors.crema },
   barra: { height: 10, backgroundColor: Colors.verde, borderRadius: 999, overflow: 'hidden' },
-  barraLlena: { height: '100%', backgroundColor: Colors.acento, borderRadius: 999 },
+  barraLlena: { height: '100%', backgroundColor: Colors.destacado, borderRadius: 999 },
   retoTexto: { fontSize: 13, color: Colors.crema },
   contenido: { padding: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.xl * 2 },
   filtros: { gap: Spacing.sm },
@@ -102,4 +106,4 @@ const styles = StyleSheet.create({
   chipTexto: { fontSize: 14, color: Colors.texto, fontWeight: '600' },
   chipTextoActivo: { color: Colors.crema },
   nota: { textAlign: 'center', fontSize: 12, color: Colors.textoSuave },
-});
+}));

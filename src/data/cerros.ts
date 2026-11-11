@@ -13,6 +13,8 @@ export type Cerro = {
   descripcion: string;
   acceso: string;
   tono: string; // color de la ilustración
+  // Si un usuario agregó el cerro a Hito, queda como pionero.
+  pionero?: { usuario: string; fecha: Date };
 };
 
 export const CERROS: Cerro[] = [
@@ -140,10 +142,6 @@ export const CERROS: Cerro[] = [
     tono: '#24493F',
   },
 ];
-
-export function buscarCerro(id: string | undefined): Cerro | undefined {
-  return CERROS.find((c) => c.id === id);
-}
 
 export type Montanista = {
   nombre: string;

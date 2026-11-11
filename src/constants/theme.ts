@@ -11,7 +11,13 @@ export const Colors = {
   texto: '#1E2B26',
   textoSuave: '#5F6B66',
   borde: '#E4DCCB',
-  acento: '#D9822B',
+  // Amarillo sol: el color destacado. Luz de cumbre sobre los verdes y cremas;
+  // se reserva para lo importante (grabar, unirse, pionero, avance).
+  destacado: '#F5B82E',
+  sobreDestacado: '#2B1E00',
+  destacadoSuave: '#FDF0CF',
+  destacadoOscuro: '#7A5600',
+  acento: '#F5B82E',
 } as const;
 
 export const Spacing = {

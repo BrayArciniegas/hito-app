@@ -1,16 +1,20 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
 
 import { MountainArt } from '@/components/mountain-art';
 import { Boton, DificultadPill, Icon, Stat, Tarjeta } from '@/components/ui';
-import { Colors, Spacing } from '@/constants/theme';
-import { buscarCerro } from '@/data/cerros';
+import { Spacing } from '@/constants/theme';
+import { PioneroBadge } from '@/components/pionero-badge';
+import { SalidaCard } from '@/components/salida-card';
 import { formatoFecha, formatoMetros, useHito } from '@/data/store';
+import { makeStyles, useColors } from '@/theme';
 
 export default function CerroScreen() {
+  const Colors = useColors();
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const cerro = buscarCerro(id);
-  const { cumbreDe, marcarCumbre } = useHito();
+  const { cumbreDe, marcarCumbre, cerroPorId, salidas } = useHito();
+  const cerro = cerroPorId(id);
 
   if (!cerro) {
     return (
@@ -21,6 +25,7 @@ export default function CerroScreen() {
   }
 
   const cumbre = cumbreDe(cerro.id);
+  const salidasCerro = salidas.filter((s) => s.cerroId === cerro.id);
   const verTarjeta = () => router.push({ pathname: '/cumbre/[id]', params: { id: cerro.id } });
 
   const onMarcar = () => {
@@ -55,6 +60,15 @@ export default function CerroScreen() {
           </View>
         </View>
 
+        {cerro.pionero && (
+          <View style={styles.pionero}>
+            <PioneroBadge usuario={cerro.pionero.usuario} />
+            <Text style={styles.pioneroTexto}>
+              Primera cumbre registrada en Hito, el {formatoFecha(cerro.pionero.fecha)}.
+            </Text>
+          </View>
+        )}
+
         <Tarjeta style={styles.stats}>
           <Stat icon="summit" valor={formatoMetros(cerro.altitud)} etiqueta="Altitud" />
           <Stat icon="trending-up" valor={formatoMetros(cerro.desnivel)} etiqueta="Desnivel" />
@@ -64,7 +78,7 @@ export default function CerroScreen() {
 
         {cumbre && (
           <View style={styles.hecha}>
-            <Icon name="flag-variant" size={20} color={Colors.verde} />
+            <Icon name="flag-variant" size={20} color={Colors.marca} />
             <Text style={styles.hechaTexto}>Hiciste cumbre el {formatoFecha(cumbre.fecha)}</Text>
           </View>
         )}
@@ -84,12 +98,27 @@ export default function CerroScreen() {
         ) : (
           <Boton titulo="Marcar cumbre" icon="flag-checkered" onPress={onMarcar} />
         )}
+
+        <View style={styles.seccion}>
+          <Text style={styles.subtitulo}>Próximas salidas</Text>
+          {salidasCerro.length === 0 ? (
+            <Text style={styles.parrafo}>Nadie ha organizado una salida a este cerro todavía.</Text>
+          ) : (
+            salidasCerro.map((s) => <SalidaCard key={s.id} salida={s} />)
+          )}
+        </View>
+        <Boton
+          titulo="Organizar salida a este cerro"
+          icon="account-group-outline"
+          variante="secundario"
+          onPress={() => router.push({ pathname: '/salida/nueva', params: { cerro: cerro.id } })}
+        />
       </View>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((Colors) => ({
   root: { flex: 1, backgroundColor: Colors.fondo },
   vacio: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   cuerpo: { padding: Spacing.md, gap: Spacing.md },
@@ -102,12 +131,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    backgroundColor: Colors.crema,
+    backgroundColor: Colors.suave,
     padding: Spacing.md,
     borderRadius: 14,
   },
-  hechaTexto: { fontSize: 15, fontWeight: '600', color: Colors.verde, flex: 1 },
-  seccion: { gap: 4 },
+  hechaTexto: { fontSize: 15, fontWeight: '600', color: Colors.marca, flex: 1 },
+  seccion: { gap: Spacing.sm },
+  pionero: {
+    gap: Spacing.sm,
+    backgroundColor: Colors.destacadoSuave,
+    borderRadius: 14,
+    padding: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.destacado,
+  },
+  pioneroTexto: { fontSize: 14, color: Colors.destacadoOscuro, fontWeight: '600' },
   subtitulo: { fontSize: 17, fontWeight: '700', color: Colors.texto },
   parrafo: { fontSize: 15, lineHeight: 22, color: Colors.texto },
-});
+}));

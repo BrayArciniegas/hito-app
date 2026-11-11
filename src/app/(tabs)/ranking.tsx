@@ -1,16 +1,19 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon, Titulo } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { RANKING, type Montanista } from '@/data/cerros';
 import { cerrosDeCumbres, formatoMetros, useHito } from '@/data/store';
+import { makeStyles, useColors } from '@/theme';
 
 const MEDALLAS = ['#D9A520', '#A7A9AC', '#B87333'];
 
 export default function RankingScreen() {
-  const { cumbres, usuario } = useHito();
-  const mias = cerrosDeCumbres(cumbres);
+  const Colors = useColors();
+  const styles = useStyles();
+  const { cumbres, cerros, usuario } = useHito();
+  const mias = cerrosDeCumbres(cumbres, cerros);
   const yo: Montanista = {
     nombre: 'Tú',
     usuario: usuario.usuario,
@@ -40,7 +43,7 @@ export default function RankingScreen() {
             </View>
             <View style={{ alignItems: 'flex-end' }}>
               <View style={styles.cumbres}>
-                <Icon name="flag-variant" size={14} color={p.esTu ? Colors.crema : Colors.verde} />
+                <Icon name="flag-variant" size={14} color={p.esTu ? Colors.crema : Colors.marca} />
                 <Text style={[styles.cumbresTexto, p.esTu && { color: Colors.crema }]}>{p.cumbres}</Text>
               </View>
               <Text style={[styles.usuario, p.esTu && { color: Colors.piedra }]}>{formatoMetros(p.metros)}</Text>
@@ -52,7 +55,7 @@ export default function RankingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((Colors) => ({
   root: { flex: 1, backgroundColor: Colors.fondo },
   contenido: { padding: Spacing.md, gap: Spacing.sm, paddingBottom: Spacing.xl * 2 },
   sub: { fontSize: 14, color: Colors.textoSuave, marginBottom: Spacing.sm },
@@ -73,9 +76,9 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.crema,
+    backgroundColor: Colors.suave,
   },
-  posTexto: { fontSize: 13, fontWeight: '800', color: Colors.verde },
+  posTexto: { fontSize: 13, fontWeight: '800', color: Colors.marca },
   avatar: {
     width: 40,
     height: 40,
@@ -88,5 +91,5 @@ const styles = StyleSheet.create({
   nombre: { fontSize: 15, fontWeight: '700', color: Colors.texto },
   usuario: { fontSize: 12, color: Colors.textoSuave },
   cumbres: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  cumbresTexto: { fontSize: 16, fontWeight: '800', color: Colors.verde },
-});
+  cumbresTexto: { fontSize: 16, fontWeight: '800', color: Colors.marca },
+}));
