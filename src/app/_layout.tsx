@@ -5,6 +5,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/data/auth';
+import { SeguridadProvider } from '@/data/seguridad';
 import { HitoProvider } from '@/data/store';
 import { TemaProvider, useTema } from '@/theme';
 
@@ -16,7 +17,9 @@ export default function RootLayout() {
     <TemaProvider>
       <AuthProvider>
         <HitoProvider>
-          <Navegacion />
+          <SeguridadProvider>
+            <Navegacion />
+          </SeguridadProvider>
         </HitoProvider>
       </AuthProvider>
     </TemaProvider>
@@ -73,6 +76,8 @@ function Navegacion() {
           <Stack.Screen name="pionero/[id]" options={{ presentation: 'modal', title: 'Cerro nuevo' }} />
           <Stack.Screen name="salida/[id]" options={{ title: 'Salida' }} />
           <Stack.Screen name="salida/nueva" options={{ presentation: 'modal', title: 'Organizar salida' }} />
+          <Stack.Screen name="seguridad" options={{ title: 'Seguridad' }} />
+          <Stack.Screen name="salida-segura" options={{ presentation: 'modal', title: 'Avisa si no vuelvo' }} />
         </Stack.Protected>
       </Stack>
     </>

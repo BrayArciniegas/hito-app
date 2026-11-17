@@ -119,6 +119,17 @@ export default function PerfilScreen() {
           })}
         </View>
 
+        <Pressable onPress={() => router.push('/seguridad')} style={({ pressed }) => [styles.item, pressed && { opacity: 0.85 }]}>
+          <View style={[styles.miniatura, styles.seguridadIcono]}>
+            <Icon name="shield-account-outline" size={32} color={Colors.textoDestacado} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.itemNombre}>Seguridad y emergencias</Text>
+            <Text style={styles.detalle}>Contactos de confianza, ficha médica y números de emergencia</Text>
+          </View>
+          <Icon name="chevron-right" size={22} color={Colors.textoSuave} />
+        </Pressable>
+
         <Titulo>Apariencia</Titulo>
         <View style={styles.temas}>
           {MODOS.map((m) => {
@@ -152,7 +163,7 @@ export default function PerfilScreen() {
 
         <View style={styles.acerca}>
           <Image source={require('@/assets/images/hito-logo.png')} style={styles.logo} />
-          <Text style={styles.nota}>Hito · v0.3</Text>
+          <Text style={styles.nota}>Hito · v0.4</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -200,6 +211,7 @@ const useStyles = makeStyles((Colors) => ({
     borderWidth: 1,
     borderColor: Colors.borde,
   },
+  seguridadIcono: { backgroundColor: Colors.destacadoSuave, alignItems: 'center', justifyContent: 'center' },
   miniatura: { width: 72, height: 72, borderRadius: Radius.sm, overflow: 'hidden' },
   itemNombre: { fontSize: 16, fontWeight: '700', color: Colors.texto },
   detalle: { fontSize: 13, color: Colors.textoSuave },

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BannerSeguro } from '@/components/banner-seguro';
 import { RouteShape } from '@/components/route-shape';
 import { Boton, Icon, Tarjeta, Titulo } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
@@ -16,6 +17,7 @@ import {
   rutaDemo,
   type Punto,
 } from '@/data/geo';
+import { useSeguridad } from '@/data/seguridad';
 import { formatoMetros, useHito } from '@/data/store';
 import { makeStyles, useColors } from '@/theme';
 
@@ -26,6 +28,12 @@ export default function GrabarScreen() {
   const Colors = useColors();
   const styles = useStyles();
   const { cerros, guardarActividad } = useHito();
+  const { activa, actualizarUbicacion } = useSeguridad();
+  // El GPS usa siempre la versión más reciente (la salida segura puede activarse después).
+  const ubicacionRef = useRef(actualizarUbicacion);
+  useEffect(() => {
+    ubicacionRef.current = actualizarUbicacion;
+  }, [actualizarUbicacion]);
   const { width } = useWindowDimensions();
 
   const [estado, setEstado] = useState<Estado>('preparar');
@@ -55,11 +63,13 @@ export default function GrabarScreen() {
     }
     gpsRef.current = await Location.watchPositionAsync(
       { accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 5 },
-      (loc) =>
+      (loc) => {
         setPuntos((prev) => [
           ...prev,
           { lat: loc.coords.latitude, lon: loc.coords.longitude, alt: loc.coords.altitude, t: loc.timestamp },
-        ]),
+        ]);
+        ubicacionRef.current(loc.coords.latitude, loc.coords.longitude);
+      },
     );
     relojRef.current = setInterval(() => setSegundos((s) => s + 1), 1000);
     return true;
@@ -134,6 +144,7 @@ export default function GrabarScreen() {
       <SafeAreaView edges={['top']} style={styles.root}>
         <ScrollView contentContainerStyle={styles.contenido}>
           <Titulo>Grabar recorrido</Titulo>
+          <BannerSeguro />
           <Text style={styles.sub}>¿A qué cerro vas?</Text>
           <View style={styles.opciones}>
             {cerros.map((c) => (
@@ -154,6 +165,19 @@ export default function GrabarScreen() {
                 Si llegas a la cumbre de un cerro nuevo, podrás agregarlo a Hito y quedar como su pionero.
               </Text>
             </View>
+          )}
+
+          {!activa && (
+            <Pressable
+              onPress={() => router.push({ pathname: '/salida-segura', params: cerroId ? { cerro: cerroId } : {} })}
+              style={({ pressed }) => [styles.seguro, pressed && { opacity: 0.85 }]}>
+              <Icon name="shield-account-outline" size={24} color={Colors.textoDestacado} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.seguroTitulo}>Avisa si no vuelvo</Text>
+                <Text style={styles.seguroTexto}>Dile a alguien adónde vas y a qué hora vuelves</Text>
+              </View>
+              <Icon name="chevron-right" size={22} color={Colors.textoSuave} />
+            </Pressable>
           )}
 
           <Pressable onPress={() => void iniciar(false)} style={({ pressed }) => [styles.grabar, pressed && { opacity: 0.85 }]}>
@@ -183,6 +207,8 @@ export default function GrabarScreen() {
             {demo ? ' · modo demo' : ''}
           </Text>
         </View>
+
+        <BannerSeguro />
 
         <Text style={styles.reloj}>{formatoDuracion(segundos)}</Text>
 
@@ -284,6 +310,18 @@ const useStyles = makeStyles((Colors) => ({
     marginTop: Spacing.sm,
   },
   grabarTexto: { fontSize: 18, fontWeight: '800', color: Colors.sobreDestacado },
+  seguro: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    backgroundColor: Colors.tarjeta,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.borde,
+    padding: Spacing.md,
+  },
+  seguroTitulo: { fontSize: 16, fontWeight: '800', color: Colors.texto },
+  seguroTexto: { fontSize: 13, color: Colors.textoSuave },
   nota: { fontSize: 12, color: Colors.textoSuave, textAlign: 'center' },
   estadoFila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, alignSelf: 'center' },
   punto: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.destacado },

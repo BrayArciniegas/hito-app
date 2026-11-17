@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BannerSeguro } from '@/components/banner-seguro';
 import { CerroCard } from '@/components/cerro-card';
 import { Icon, Titulo } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
@@ -49,6 +50,7 @@ export default function ExplorarScreen() {
       </SafeAreaView>
 
       <ScrollView contentContainerStyle={styles.contenido}>
+        <BannerSeguro />
         <Titulo>Cerros cerca de ti</Titulo>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtros}>
           {FILTROS.map((f) => {
