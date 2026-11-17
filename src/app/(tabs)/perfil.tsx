@@ -1,12 +1,13 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MountainArt } from '@/components/mountain-art';
 import { RouteShape } from '@/components/route-shape';
-import { Icon, type IconName, Tarjeta, Titulo } from '@/components/ui';
+import { Boton, Icon, type IconName, Tarjeta, Titulo } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
+import { useAuth } from '@/data/auth';
 import { formatoDuracion, formatoKm } from '@/data/geo';
 import { cerrosDeCumbres, formatoFecha, formatoMetros, useHito } from '@/data/store';
 import { makeStyles, MODOS, PALETAS, useColors, useTema } from '@/theme';
@@ -18,6 +19,7 @@ export default function PerfilScreen() {
   const styles = useStyles();
   const { modo, setModo } = useTema();
   const { usuario, cumbres, cerros, actividades } = useHito();
+  const { cerrarSesion } = useAuth();
   const lista = cerrosDeCumbres(cumbres, cerros);
   const masAlta = lista.reduce((m, c) => Math.max(m, c.cerro.altitud), 0);
   const pionerias = cerros.filter((c) => c.pionero?.usuario === usuario.usuario).length;
@@ -136,9 +138,21 @@ export default function PerfilScreen() {
           })}
         </View>
 
+        <Boton
+          titulo="Cerrar sesión"
+          icon="logout"
+          variante="secundario"
+          onPress={() =>
+            Alert.alert('¿Cerrar sesión?', 'Tus cumbres y recorridos quedan guardados en tu cuenta.', [
+              { text: 'Cancelar', style: 'cancel' },
+              { text: 'Cerrar sesión', style: 'destructive', onPress: () => void cerrarSesion() },
+            ])
+          }
+        />
+
         <View style={styles.acerca}>
           <Image source={require('@/assets/images/hito-logo.png')} style={styles.logo} />
-          <Text style={styles.nota}>Hito · prototipo v0.2 · datos de ejemplo</Text>
+          <Text style={styles.nota}>Hito · v0.3</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

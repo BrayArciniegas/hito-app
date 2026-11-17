@@ -150,13 +150,3 @@ export type Montanista = {
   metros: number;
   esTu?: boolean;
 };
-
-export const RANKING: Montanista[] = [
-  { nombre: 'Camila R.', usuario: '@cami.cumbres', cumbres: 9, metros: 14500 },
-  { nombre: 'Diego M.', usuario: '@diegotrek', cumbres: 7, metros: 11200 },
-  { nombre: 'Valentina S.', usuario: '@vale.sube', cumbres: 6, metros: 9800 },
-  { nombre: 'Matías P.', usuario: '@mati_andes', cumbres: 5, metros: 7300 },
-  { nombre: 'Fernanda L.', usuario: '@fer.cerros', cumbres: 4, metros: 5100 },
-  { nombre: 'Tomás A.', usuario: '@tomas.hito', cumbres: 3, metros: 3900 },
-  { nombre: 'Josefa C.', usuario: '@jose.montana', cumbres: 2, metros: 1800 },
-];

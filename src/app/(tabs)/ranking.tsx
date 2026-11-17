@@ -1,10 +1,9 @@
-import { ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon, Titulo } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
-import { RANKING, type Montanista } from '@/data/cerros';
-import { cerrosDeCumbres, formatoMetros, useHito } from '@/data/store';
+import { formatoMetros, useHito } from '@/data/store';
 import { makeStyles, useColors } from '@/theme';
 
 const MEDALLAS = ['#D9A520', '#A7A9AC', '#B87333'];
@@ -12,22 +11,16 @@ const MEDALLAS = ['#D9A520', '#A7A9AC', '#B87333'];
 export default function RankingScreen() {
   const Colors = useColors();
   const styles = useStyles();
-  const { cumbres, cerros, usuario } = useHito();
-  const mias = cerrosDeCumbres(cumbres, cerros);
-  const yo: Montanista = {
-    nombre: 'Tú',
-    usuario: usuario.usuario,
-    cumbres: mias.length,
-    metros: mias.reduce((s, c) => s + c.cerro.desnivel, 0),
-    esTu: true,
-  };
-  const tabla = [...RANKING, yo].sort((a, b) => b.cumbres - a.cumbres || b.metros - a.metros);
+  const { ranking: tabla, cargando, recargar } = useHito();
 
   return (
     <SafeAreaView edges={['top']} style={styles.root}>
-      <ScrollView contentContainerStyle={styles.contenido}>
-        <Titulo>Ranking de Santiago</Titulo>
-        <Text style={styles.sub}>Cumbres de este mes</Text>
+      <ScrollView
+        contentContainerStyle={styles.contenido}
+        refreshControl={<RefreshControl refreshing={cargando} onRefresh={() => void recargar()} tintColor={Colors.textoDestacado} />}>
+        <Titulo>Ranking de Hito</Titulo>
+        <Text style={styles.sub}>Cumbres acumuladas · desliza hacia abajo para actualizar</Text>
+        {tabla.length === 0 && <Text style={styles.sub}>Todavía no hay cumbres registradas. ¡Sé el primero!</Text>}
 
         {tabla.map((p, i) => (
           <View key={p.usuario} style={[styles.fila, p.esTu && styles.filaYo]}>
