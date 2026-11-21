@@ -55,10 +55,9 @@ function Navegacion() {
           contentStyle: { backgroundColor: Colors.fondo },
           headerBackButtonDisplayMode: 'minimal',
         }}>
-        {/* Sin sesión: correo y código */}
+        {/* Sin sesión: entrar o crear cuenta */}
         <Stack.Protected guard={!conSesion}>
           <Stack.Screen name="login" options={{ headerShown: false }} />
-          <Stack.Screen name="codigo" options={{ title: 'Código' }} />
         </Stack.Protected>
 
         {/* Con sesión pero sin perfil: primer ingreso */}

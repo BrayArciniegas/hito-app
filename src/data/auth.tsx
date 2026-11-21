@@ -17,8 +17,8 @@ type AuthState = {
   cargando: boolean;
   session: Session | null;
   perfil: Perfil | null;
-  enviarCodigo: (email: string) => Promise<string | null>;
-  verificarCodigo: (email: string, codigo: string) => Promise<string | null>;
+  entrar: (email: string, clave: string) => Promise<string | null>;
+  registrarse: (email: string, clave: string) => Promise<string | null>;
   crearPerfil: (datos: Omit<Perfil, 'id'>) => Promise<string | null>;
   cerrarSesion: () => Promise<void>;
 };
@@ -28,8 +28,12 @@ const AuthContext = createContext<AuthState | null>(null);
 // Traduce los errores de Supabase a mensajes en español.
 function mensajeError(msg: string) {
   const m = msg.toLowerCase();
-  if (m.includes('rate limit') || m.includes('security purposes')) return 'Pediste muchos códigos seguidos. Espera un minuto e inténtalo de nuevo.';
-  if (m.includes('expired') || m.includes('invalid')) return 'El código no es válido o ya expiró. Pide uno nuevo.';
+  if (m.includes('rate limit') || m.includes('security purposes')) return 'Hiciste muchos intentos seguidos. Espera un minuto e inténtalo de nuevo.';
+  if (m.includes('invalid login credentials')) return 'El correo o la contraseña no son correctos.';
+  if (m.includes('already registered') || m.includes('already exists')) return 'Ya existe una cuenta con ese correo. Entra con tu contraseña.';
+  if (m.includes('password') && (m.includes('least') || m.includes('weak') || m.includes('short'))) return 'La contraseña es muy débil. Usa al menos 8 caracteres.';
+  if (m.includes('email not confirmed')) return 'Tu cuenta aún no está confirmada. Inténtalo de nuevo en unos minutos.';
+  if (m.includes('invalid')) return 'Revisa el correo y la contraseña.';
   if (m.includes('duplicate') || m.includes('unique')) return 'Ese nombre de usuario ya está tomado. Prueba con otro.';
   if (m.includes('network')) return 'No hay conexión. Revisa tu internet.';
   return 'Algo salió mal. Inténtalo de nuevo.';
@@ -76,13 +80,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     cargando,
     session,
     perfil,
-    enviarCodigo: async (email) => {
-      const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-      return error ? mensajeError(error.message) : null;
-    },
-    verificarCodigo: async (email, codigo) => {
-      const { data, error } = await supabase.auth.verifyOtp({ email, token: codigo, type: 'email' });
+    entrar: async (email, clave) => {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password: clave });
       if (error) return mensajeError(error.message);
+      await cargarPerfil(data.session);
+      return null;
+    },
+    registrarse: async (email, clave) => {
+      const { data, error } = await supabase.auth.signUp({ email, password: clave });
+      if (error) return mensajeError(error.message);
+      // Si Supabase pide confirmar el correo, no hay sesión todavía.
+      if (!data.session) return 'Te enviamos un correo para confirmar tu cuenta. Confírmala y luego entra.';
       await cargarPerfil(data.session);
       return null;
     },
