@@ -7,20 +7,20 @@ import { captureRef } from 'react-native-view-shot';
 import { PLANTILLAS, StoryTemplate, type PlantillaId } from '@/components/story-templates';
 import { Boton } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
-import { useHito } from '@/data/store';
+import { useActividad, useHito } from '@/data/store';
 import { makeStyles, useColors } from '@/theme';
 
 export default function CompartirScreen() {
   const Colors = useColors();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { actividadPorId, cerroPorId, usuario } = useHito();
+  const { cerroPorId, usuario } = useHito();
   const { width } = useWindowDimensions();
   const [plantilla, setPlantilla] = useState<PlantillaId>('clasica');
   const [exportando, setExportando] = useState(false);
   const vistaRef = useRef<ComponentRef<typeof View>>(null);
 
-  const act = actividadPorId(id);
+  const { actividad: act, cargandoRuta } = useActividad(id);
   if (!act) {
     return (
       <View style={styles.vacio}>
@@ -32,6 +32,7 @@ export default function CompartirScreen() {
   const ancho = Math.min(width * 0.72, 320);
 
   const compartir = async () => {
+    if (exportando || cargandoRuta) return;
     try {
       setExportando(true);
       const uri = await captureRef(vistaRef, { format: 'png', quality: 1, result: 'tmpfile', width: 1080, height: 1920 });
@@ -77,7 +78,7 @@ export default function CompartirScreen() {
       )}
 
       <Boton
-        titulo={exportando ? 'Generando imagen…' : 'Compartir imagen'}
+        titulo={cargandoRuta ? 'Cargando recorrido…' : exportando ? 'Generando imagen…' : 'Compartir imagen'}
         icon="share-variant"
         onPress={() => void compartir()}
         variante="destacado"

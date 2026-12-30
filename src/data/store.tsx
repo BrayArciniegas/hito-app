@@ -21,7 +21,8 @@ export type Actividad = {
   distanciaM: number;
   desnivelM: number;
   altitudMax: number | null;
-  puntos: Punto[];
+  puntos: Punto[]; // reducidos hasta que se abre el recorrido
+  puntosCompletos: boolean;
 };
 
 export type Salida = {
@@ -52,7 +53,8 @@ type HitoState = {
   marcarCumbre: (cerroId: string) => void;
   cumbreDe: (cerroId: string) => Cumbre | undefined;
   actividades: Actividad[];
-  guardarActividad: (a: Omit<Actividad, 'id'>) => string;
+  guardarActividad: (a: Omit<Actividad, 'id' | 'puntosCompletos'>) => string;
+  cargarPuntos: (id: string) => Promise<boolean>;
   actividadPorId: (id: string | undefined) => Actividad | undefined;
   agregarCerroPionero: (datos: NuevoCerro, actividadId?: string) => string;
   salidas: Salida[];
@@ -92,6 +94,10 @@ type FilaCerro = {
   descripcion: string;
   acceso: string;
   tono: string;
+  lat: number | null;
+  lon: number | null;
+  aviso: string;
+  revisado: string | null;
   pionero_fecha: string | null;
   pionero: { usuario: string } | null;
 };
@@ -108,6 +114,10 @@ const aCerro = (f: FilaCerro): Cerro => ({
   descripcion: f.descripcion,
   acceso: f.acceso,
   tono: f.tono,
+  lat: f.lat,
+  lon: f.lon,
+  aviso: f.aviso,
+  revisado: f.revisado,
   pionero: f.pionero && f.pionero_fecha ? { usuario: conArroba(f.pionero.usuario), fecha: new Date(f.pionero_fecha) } : undefined,
 });
 
@@ -120,7 +130,7 @@ type FilaActividad = {
   distancia_m: number;
   desnivel_m: number;
   altitud_max: number | null;
-  puntos: Punto[];
+  miniatura: Punto[] | null;
 };
 
 const aActividad = (f: FilaActividad): Actividad => ({
@@ -132,7 +142,8 @@ const aActividad = (f: FilaActividad): Actividad => ({
   distanciaM: Number(f.distancia_m),
   desnivelM: f.desnivel_m,
   altitudMax: f.altitud_max,
-  puntos: f.puntos ?? [],
+  puntos: f.miniatura ?? [],
+  puntosCompletos: false,
 });
 
 type FilaSalida = {
@@ -203,12 +214,12 @@ function HitoDatos({ children }: { children: ReactNode }) {
     const [rCerros, rCumbres, rActs] = await Promise.all([
       supabase
         .from('cerros')
-        .select('id, nombre, zona, altitud, desnivel, distancia_km, horas, dificultad, descripcion, acceso, tono, pionero_fecha, pionero:perfiles(usuario)')
+        .select('id, nombre, zona, altitud, desnivel, distancia_km, horas, dificultad, descripcion, acceso, tono, lat, lon, aviso, revisado, pionero_fecha, pionero:perfiles(usuario)')
         .order('altitud'),
       supabase.from('cumbres').select('cerro_id, fecha').eq('usuario_id', miId).order('fecha', { ascending: false }),
       supabase
         .from('actividades')
-        .select('id, cerro_id, titulo, fecha, duracion_seg, distancia_m, desnivel_m, altitud_max, puntos')
+        .select('id, cerro_id, titulo, fecha, duracion_seg, distancia_m, desnivel_m, altitud_max, miniatura')
         .eq('usuario_id', miId)
         .order('fecha', { ascending: false }),
       cargarSalidas(),
@@ -222,6 +233,15 @@ function HitoDatos({ children }: { children: ReactNode }) {
     if (rCumbres.data) setCumbres(rCumbres.data.map((c) => ({ cerroId: c.cerro_id, fecha: new Date(c.fecha) })));
     if (rActs.data) setActividades((rActs.data as FilaActividad[]).map(aActividad));
   }, [miId, cargarSalidas, cargarRanking]);
+
+  // Trae todos los puntos GPS de un recorrido, solo cuando se abre.
+  const cargarPuntos = useCallback(async (id: string) => {
+    const { data, error } = await supabase.from('actividades').select('puntos').eq('id', id).maybeSingle();
+    if (error || !data) return false;
+    const puntos = (data.puntos ?? []) as Punto[];
+    setActividades((prev) => prev.map((a) => (a.id === id ? { ...a, puntos, puntosCompletos: true } : a)));
+    return true;
+  }, []);
 
   // Deslizar para actualizar.
   const recargar = useCallback(async () => {
@@ -271,7 +291,7 @@ function HitoDatos({ children }: { children: ReactNode }) {
     actividades,
     guardarActividad: (a) => {
       const id = randomUUID();
-      setActividades((prev) => [{ ...a, id }, ...prev]);
+      setActividades((prev) => [{ ...a, id, puntosCompletos: true }, ...prev]);
       void supabase
         .from('actividades')
         .insert({
@@ -290,6 +310,7 @@ function HitoDatos({ children }: { children: ReactNode }) {
       if (a.cerroId) marcarCumbre(a.cerroId);
       return id;
     },
+    cargarPuntos,
     actividadPorId: (id) => actividades.find((a) => a.id === id),
     agregarCerroPionero: (datos, actividadId) => {
       let id = slug(datos.nombre) || randomUUID().slice(0, 8);
@@ -392,6 +413,27 @@ export function useHito() {
   const ctx = useContext(HitoContext);
   if (!ctx) throw new Error('useHito debe usarse dentro de HitoProvider');
   return ctx;
+}
+
+// Un recorrido con todos sus puntos. Mientras cargan (o si fallan) se dibuja la versión reducida.
+export function useActividad(id: string | undefined) {
+  const { actividadPorId, cargarPuntos } = useHito();
+  const [fallo, setFallo] = useState(false);
+  const actividad = actividadPorId(id);
+  const faltan = !!actividad && !actividad.puntosCompletos;
+
+  useEffect(() => {
+    if (!id || !faltan) return;
+    let vigente = true;
+    void cargarPuntos(id).then((ok) => {
+      if (vigente) setFallo(!ok);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [id, faltan, cargarPuntos]);
+
+  return { actividad, cargandoRuta: faltan && !fallo };
 }
 
 export function cerrosDeCumbres(cumbres: Cumbre[], cerros: Cerro[]): (Cumbre & { cerro: Cerro })[] {

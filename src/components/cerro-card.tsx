@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
-import { MountainArt } from '@/components/mountain-art';
+import { CerroFoto } from '@/components/cerro-foto';
 import { PioneroBadge } from '@/components/pionero-badge';
 import { DificultadPill, Icon } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
@@ -20,7 +20,7 @@ export function CerroCard({ cerro }: { cerro: Cerro }) {
       onPress={() => router.push({ pathname: '/cerro/[id]', params: { id: cerro.id } })}
       style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }]}>
       <View style={styles.arte}>
-        <MountainArt tono={cerro.tono} height={110} />
+        <CerroFoto cerro={cerro} height={150} />
         {hecha && (
           <View style={styles.badge}>
             <Icon name="flag-variant" size={14} color={Colors.marca} />
@@ -39,8 +39,8 @@ export function CerroCard({ cerro }: { cerro: Cerro }) {
         {cerro.pionero && <PioneroBadge usuario={cerro.pionero.usuario} compacto />}
         <View style={styles.datos}>
           <Dato icon="summit" texto={formatoMetros(cerro.altitud)} />
-          <Dato icon="map-marker-distance" texto={`${cerro.distanciaKm} km`} />
-          <Dato icon="clock-outline" texto={`${cerro.horas} h`} />
+          <Dato icon="map-marker-distance" texto={`${cerro.distanciaKm.toLocaleString('es-CL')} km`} />
+          <Dato icon="clock-outline" texto={`${cerro.horas.toLocaleString('es-CL')} h`} />
         </View>
       </View>
     </Pressable>
@@ -66,7 +66,7 @@ const useStyles = makeStyles((Colors) => ({
     borderWidth: 1,
     borderColor: Colors.borde,
   },
-  arte: { height: 110 },
+  arte: { height: 150 },
   badge: {
     position: 'absolute',
     top: 10,

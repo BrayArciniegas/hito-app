@@ -6,16 +6,16 @@ import { RouteShape } from '@/components/route-shape';
 import { Boton, Icon, Stat, Tarjeta } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { formatoDuracion, formatoKm } from '@/data/geo';
-import { formatoFecha, formatoMetros, useHito } from '@/data/store';
+import { formatoFecha, formatoMetros, useActividad, useHito } from '@/data/store';
 import { makeStyles, useColors } from '@/theme';
 
 export default function ActividadScreen() {
   const Colors = useColors();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { actividadPorId, cerroPorId } = useHito();
+  const { cerroPorId } = useHito();
   const { width } = useWindowDimensions();
-  const act = actividadPorId(id);
+  const { actividad: act } = useActividad(id);
 
   if (!act) {
     return (

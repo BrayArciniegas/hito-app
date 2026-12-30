@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Alert, ScrollView, Text, View } from 'react-native';
 
-import { MountainArt } from '@/components/mountain-art';
+import { CerroFoto, CreditoFoto } from '@/components/cerro-foto';
 import { Boton, DificultadPill, Icon, Stat, Tarjeta } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { PioneroBadge } from '@/components/pionero-badge';
@@ -48,7 +48,8 @@ export default function CerroScreen() {
   return (
     <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: Spacing.xl * 2 }}>
       <Stack.Screen options={{ title: cerro.nombre }} />
-      <MountainArt tono={cerro.tono} height={220} />
+      <CerroFoto cerro={cerro} height={240} />
+      <CreditoFoto cerroId={cerro.id} />
 
       <View style={styles.cuerpo}>
         <View style={styles.encabezado}>
@@ -72,14 +73,24 @@ export default function CerroScreen() {
         <Tarjeta style={styles.stats}>
           <Stat icon="summit" valor={formatoMetros(cerro.altitud)} etiqueta="Altitud" />
           <Stat icon="trending-up" valor={formatoMetros(cerro.desnivel)} etiqueta="Desnivel" />
-          <Stat icon="map-marker-distance" valor={`${cerro.distanciaKm} km`} etiqueta="Ida y vuelta" />
-          <Stat icon="clock-outline" valor={`${cerro.horas} h`} etiqueta="Tiempo" />
+          <Stat icon="map-marker-distance" valor={`${cerro.distanciaKm.toLocaleString('es-CL')} km`} etiqueta="Ida y vuelta" />
+          <Stat icon="clock-outline" valor={`${cerro.horas.toLocaleString('es-CL')} h`} etiqueta="Tiempo" />
         </Tarjeta>
 
         {cumbre && (
           <View style={styles.hecha}>
             <Icon name="flag-variant" size={20} color={Colors.marca} />
             <Text style={styles.hechaTexto}>Hiciste cumbre el {formatoFecha(cumbre.fecha)}</Text>
+          </View>
+        )}
+
+        {!!cerro.aviso && (
+          <View style={styles.aviso}>
+            <Icon name="alert-outline" size={22} color={Colors.destacadoOscuro} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={styles.avisoTitulo}>Antes de ir</Text>
+              <Text style={styles.avisoTexto}>{cerro.aviso}</Text>
+            </View>
           </View>
         )}
 
@@ -91,6 +102,11 @@ export default function CerroScreen() {
         <View style={styles.seccion}>
           <Text style={styles.subtitulo}>Cómo llegar</Text>
           <Text style={styles.parrafo}>{cerro.acceso}</Text>
+          {cerro.revisado && (
+            <Text style={styles.revisado}>
+              Datos referenciales, revisados el {formatoFecha(new Date(`${cerro.revisado}T12:00:00`))}.
+            </Text>
+          )}
         </View>
 
         {cumbre ? (
@@ -136,6 +152,16 @@ const useStyles = makeStyles((Colors) => ({
     borderRadius: 14,
   },
   hechaTexto: { fontSize: 15, fontWeight: '600', color: Colors.marca, flex: 1 },
+  aviso: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    backgroundColor: Colors.destacadoSuave,
+    borderRadius: 14,
+    padding: Spacing.md,
+  },
+  avisoTitulo: { fontSize: 15, fontWeight: '800', color: Colors.destacadoOscuro },
+  avisoTexto: { fontSize: 14, lineHeight: 20, color: Colors.destacadoOscuro },
+  revisado: { fontSize: 12, color: Colors.textoSuave },
   seccion: { gap: Spacing.sm },
   pionero: {
     gap: Spacing.sm,
