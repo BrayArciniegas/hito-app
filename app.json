@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hito",
     "slug": "hito-app",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "hitoapp",
@@ -13,6 +13,7 @@
     },
     "android": {
       "package": "cl.hitoapp.app",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#24493F",
         "foregroundImage": "./assets/images/android-icon-foreground.png"

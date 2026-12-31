@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MountainArt } from '@/components/mountain-art';
 import { RouteShape } from '@/components/route-shape';
+import { VersionApp } from '@/components/version-app';
 import { Boton, Icon, type IconName, Tarjeta, Titulo } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/data/auth';
@@ -163,7 +164,7 @@ export default function PerfilScreen() {
 
         <View style={styles.acerca}>
           <Image source={require('@/assets/images/hito-logo.png')} style={styles.logo} />
-          <Text style={styles.nota}>Hito · v0.4</Text>
+          <VersionApp />
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -254,5 +255,4 @@ const useStyles = makeStyles((Colors) => ({
   temaTexto: { fontSize: 13, fontWeight: '700', color: Colors.textoSuave },
   acerca: { alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.lg },
   logo: { width: 120, height: 120 },
-  nota: { fontSize: 12, color: Colors.textoSuave },
 }));
